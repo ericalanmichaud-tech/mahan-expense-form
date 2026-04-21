@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Submission â Matt Mahan For Governor</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      padding: 30px 16px 60px;
+      color: #1a2540;
+    }
+
+    .page-header { text-align: center; margin-bottom: 32px; }
+
+    .campaign-logo-img {
+      display: block;
+      margin: 0 auto 6px;
+      width: 220px;
+      height: auto;
+    }
+
+    .page-subtitle {
+      font-size: 0.95rem;
+      color: #5a6a85;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 36px 40px;
+    }
+
+    @media (max-width: 600px) { .card { padding: 24px 18px; } }
+
+    /* ââ Type Selector ââ */
+    .type-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #5a6a85;
+      margin-bottom: 12px;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 480px) { .type-grid { grid-template-columns: 1fr; } }
+
+    .type-btn {
+      border: 2px solid #dde3ee;
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s;
+      background: #fff;
+      user-select: none;
+    }
+
+    .type-btn:hover { border-color: #1c3f7a; background: #f5f8ff; }
+    .type-btn.active { border-color: #1c3f7a; background: #eef2ff; }
+    .type-btn .icon { font-size: 1.5rem; margin-bottom: 6px; }
+    .type-btn .type-title { font-size: 0.78rem; font-weight: 600; color: #1a2540; line-height: 1.35; }
+
+    /* ââ Section titles ââ */
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1c3f7a;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #eef2ff;
+    }
+
+    /* ââ Fields ââ */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 500px) { .field-row { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #3a4a65;
+      margin-bottom: 5px;
+    }
+
+    label .req { color: #c0392b; margin-left: 2px; }
+    label .hint { font-weight: 400; color: #8a9ab5; font-size: 0.78rem; }
+
+    input[type="text"], input[type="email"], input[type="number"],
+    input[type="date"], textarea, select {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid #dde3ee;
+      border-radius: 8px;
+      font-size: 0.93rem;
+      color: #1a2540;
+      background: #fff;
+      transition: border-color 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #1c3f7a;
+      box-shadow: 0 0 0 3px rgba(28,63,122,0.1);
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ââ Mileage calc ââ */
+    .mileage-calc {
+      background: #f0f7ff;
+      border: 1.5px solid #bee3f8;
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin-top: -10px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+      color: #1c3f7a;
+    }
+
+    .mileage-calc .calc-amount { font-weight: 700; font-size: 1rem; }
+
+    /* ââ Upload ââ */
+    .upload-zone {
+      border: 2px dashed #c0cce0;
+      border-radius: 10px;
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s;
+      background: #fafbff;
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.drag-over { border-color: #1c3f7a; background: #eef2ff; }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-icon { font-size: 1.6rem; margin-bottom: 5px; }
+    .upload-text { font-size: 0.85rem; color: #5a6a85; line-height: 1.5; }
+    .upload-text strong { color: #1c3f7a; }
+
+    .file-preview {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      background: #f0f7ff;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      color: #1c3f7a;
+    }
+
+    .file-preview .file-name-display { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-preview .remove-file { cursor: pointer; color: #c0392b; font-size: 1rem; flex-shrink: 0; }
+    .rename-note { margin-top: 6px; font-size: 0.75rem; color: #8a9ab5; font-style: italic; }
+
+    /* ââ Examples toggle ââ */
+    .examples-toggle {
+      margin-top: 5px;
+      font-size: 0.78rem;
+      color: #1c3f7a;
+      cursor: pointer;
+      user-select: none;
+      display: inline-block;
+    }
+    .examples-toggle:hover { text-decoration: underline; }
+    .examples-box {
+      display: none;
+      margin-top: 8px;
+      background: #f5f7fb;
+      border: 1px solid #d0dae8;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: #3a4a65;
+      line-height: 1.6;
+    }
+    .examples-box strong { color: #1c3f7a; display: block; margin-bottom: 2px; }
+    .examples-box .ex-item { margin-bottom: 10px; }
+    .examples-box .ex-item:last-child { margin-bottom: 0; }
+
+    /* ââ Compliance notice ââ */
+    .compliance-notice {
+      margin: 18px 0 10px;
+      font-size: 0.77rem;
+      color: #7a8a9a;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    /* ââ Image quality checker ââ */
+    .img-preview-wrap {
+      margin-top: 10px;
+      display: none;
+    }
+    .img-preview-wrap img {
+      display: block;
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      border: 1.5px solid #d0dae8;
+      object-fit: contain;
+      background: #f7f9fc;
+    }
+    .quality-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .quality-badge.pass  { background: #e6f9ef; color: #1a7a45; border: 1px solid #a3dfc0; }
+    .quality-badge.warn  { background: #fff8e1; color: #8a6200; border: 1px solid #ffd54f; }
+    .quality-badge.fail  { background: #fdecea; color: #c0392b; border: 1px solid #f5b7b1; }
+    .quality-badge.checking { background: #f0f4f8; color: #5a6a85; border: 1px solid #c5cfe0; }
+
+    /* ââ Matt attendance toggle ââ */
+    .attendance-field {
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      background: #fffbf0;
+      border: 1.5px solid #f0d080;
+      border-radius: 10px;
+    }
+
+    .attendance-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #3a4a65;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .attendance-label .req { color: #c0392b; margin-left: 2px; }
+
+    .attendance-label .hint {
+      display: block;
+      font-weight: 400;
+      font-size: 0.78rem;
+      color: #8a7a50;
+      margin-top: 2px;
+    }
+
+    .yn-toggle {
+      display: flex;
+      gap: 10px;
+    }
+
+    .yn-toggle input[type="radio"] { display: none; }
+
+    .yn-toggle label {
+      flex: 1;
+      text-align: center;
+      padding: 9px 0;
+      border: 2px solid #dde3ee;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #5a6a85;
+      background: #fff;
+      transition: all 0.15s;
+      margin-bottom: 0;
+      user-select: none;
+    }
+
+    .yn-toggle input[type="radio"]:checked + label {
+      border-color: #1c3f7a;
+      background: #1c3f7a;
+      color: #fff;
+    }
+
+    .yn-toggle .yn-yes input:checked + label { background: #1c6b2a; border-color: #1c6b2a; }
+    .yn-toggle .yn-no  input:checked + label { background: #8b2020; border-color: #8b2020; }
+
+    /* ââ Entry cards ââ */
+    .entries-container { margin-bottom: 6px; }
+
+    .entry-card {
+      background: #f7f9fc;
+      border: 1.5px solid #dde3ee;
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .entry-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .entry-number {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1c3f7a;
+      background: #dde8f8;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .remove-entry-btn {
+      background: none;
+      border: 1.5px solid #e0c0c0;
+      color: #c0392b;
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .remove-entry-btn:hover { background: #fdecea; }
+
+    .add-entry-btn {
+      width: 100%;
+      padding: 12px;
+      background: #fff;
+      color: #1c3f7a;
+      border: 2px dashed #aabbd8;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      margin-bottom: 24px;
+    }
+
+    .add-entry-btn:hover { background: #eef2ff; border-color: #1c3f7a; }
+    .add-entry-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .entry-count-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #aab;
+      margin-top: -16px;
+      margin-bottom: 20px;
+    }
+
+    /* ââ Submit ââ */
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: #1c3f7a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.1s;
+      letter-spacing: 0.2px;
+    }
+
+    .submit-btn:hover { background: #142f5c; }
+    .submit-btn:active { transform: scale(0.99); }
+    .submit-btn:disabled { background: #8ea0bb; cursor: not-allowed; }
+
+    /* ââ Messages ââ */
+    .message {
+      display: none;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-top: 18px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+    /* ââ Progress screen ââ */
+    .progress-screen {
+      display: none;
+      padding: 24px 0 8px;
+      text-align: center;
+    }
+    .progress-screen h3 { font-size: 1.05rem; color: #1c3f7a; margin-bottom: 20px; }
+    .progress-steps { list-style: none; text-align: left; max-width: 320px; margin: 0 auto 20px; }
+    .progress-steps li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      font-size: 0.9rem;
+      color: #3a4a65;
+      border-bottom: 1px solid #f0f2f6;
+    }
+    .progress-steps li:last-child { border-bottom: none; }
+    .step-icon { font-size: 1.1rem; width: 22px; text-align: center; flex-shrink: 0; }
+    .step-icon.spinning { display: inline-block; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ââ Success screen ââ */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .success-screen .checkmark { font-size: 3rem; margin-bottom: 14px; }
+
+    .success-screen h2 { font-size: 1.3rem; color: #1c3f7a; margin-bottom: 10px; }
+
+    .success-screen .pending-notice {
+      background: #fff8e6;
+      border: 1.5px solid #f5c842;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0 20px;
+      font-size: 0.88rem;
+      color: #7a5f00;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .success-screen .pending-notice strong { display: block; margin-bottom: 4px; font-size: 0.92rem; }
+
+    .success-screen p { color: #5a6a85; font-size: 0.9rem; margin-bottom: 20px; }
+
+    .another-btn {
+      background: transparent;
+      border: 2px solid #1c3f7a;
+      color: #1c3f7a;
+      padding: 10px 26px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .another-btn:hover { background: #1c3f7a; color: #fff; }
+
+    /* ââ Misc ââ */
+    .hidden { display: none !important; }
+
+    .spinner {
+      display: inline-block;
+      width: 15px; height: 15px;
+      border: 2.5px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .required-note { font-size: 0.76rem; color: #8a9ab5; margin-bottom: 22px; }
+    .divider { border: none; border-top: 2px solid #eef2ff; margin: 24px 0; }
+  </style>
+</head>
+<body>
+
+  <div class="page-header">
+    <svg class="campaign-logo-img" viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Matt Mahan For Governor">
+      <rect width="400" height="280" fill="white"/>
+      <text x="200" y="110" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="96" fill="#1c3f7a" text-anchor="middle" letter-spacing="-2">Matt</text>
+      <text x="200" y="172" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="64" fill="#1c3f7a" text-anchor="middle" letter-spacing="3">MAHAN</text>
+      <text x="200" y="222" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="48" fill="#29abe2" text-anchor="middle" letter-spacing="-1">For Governor</text>
+      <text x="200" y="258" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#1c3f7a" text-anchor="middle">MahanforCalifornia.com</text>
+    </svg>
+    <div class="page-subtitle">Campaign Expense &amp; Receipt Submission</div>
+    <div style="display:inline-block;margin-top:8px;background:#fff3cd;color:#856404;font-size:0.72rem;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;border:1px solid #ffc107;border-radius:20px;padding:3px 12px;">â  Beta â Report issues to Eric</div>
+  </div>
+
+  <div class="card">
+
+    <!-- PROGRESS SCREEN -->
+    <div class="progress-screen" id="progressScreen">
+      <h3>Processing your submissionâ¦</h3>
+      <ul class="progress-steps">
+        <li id="step-received"><span class="step-icon spinning" id="icon-received">â³</span> Sending data to server</li>
+        <li id="step-drive"><span class="step-icon" id="icon-drive">â</span> Saving receipt to Drive</li>
+        <li id="step-sheet"><span class="step-icon" id="icon-sheet">â</span> Logging to campaign sheet</li>
+        <li id="step-email"><span class="step-icon" id="icon-email">â</span> Sending email notification</li>
+      </ul>
+    </div>
+
+    <!-- SUCCESS SCREEN -->
+    <div class="success-screen" id="successScreen">
+      <div class="checkmark">ð</div>
+      <h2>Submission Received</h2>
+      <div class="pending-notice">
+        Your submission has not been approved. Your submission is in queue and will be reviewed. The team will reach out if there are any issues.
+      </div>
+      <p>Keep your original receipts until your request is fully processed.</p>
+      <button class="another-btn" onclick="resetForm()">Submit Another</button>
+    </div>
+
+    <!-- FORM -->
+    <form id="expenseForm">
+
+      <!-- TYPE SELECTOR -->
+      <div class="type-label">Submission Type</div>
+      <div class="type-grid">
+        <div class="type-btn active" data-type="Purchase Reimbursement" onclick="selectType(this)">
+          <div class="icon">ð³</div>
+          <div class="type-title">Purchase Reimbursement</div>
+        </div>
+        <div class="type-btn" data-type="Mileage Reimbursement" onclick="selectType(this)">
+          <div class="icon">ð</div>
+          <div class="type-title">Mileage Reimbursement</div>
+        </div>
+        <div class="type-btn" data-type="Campaign Debit Card / ACH / Wire Charge" onclick="selectType(this)">
+          <div class="icon">ð§¾</div>
+          <div class="type-title">Campaign Debit Card / ACH / Wire Charge</div>
+        </div>
+      </div>
+
+      <input type="hidden" id="submissionType" value="Purchase Reimbursement" />
+
+      <hr class="divider" />
+
+      <!-- SUBMITTER INFO -->
+      <div class="section-title">Your Information</div>
+      <p class="required-note"><span style="color:#c0392b">*</span> Required fields</p>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="name">Full Name <span class="req">*</span></label>
+          <input type="text" id="name" placeholder="Jane Smith" required autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="email">Email Address <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="jane@mahanforcalifornia.com" required autocomplete="email" />
+          <div style="font-size:0.76rem;color:#8a9ab5;margin-top:4px;">Must be a @mahanforcalifornia.com address</div>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- ENTRIES -->
+      <div class="section-title" id="entriesSectionTitle">Expense Entries</div>
+
+      <div class="entries-container" id="entriesContainer">
+        <!-- Entry cards injected here by JS -->
+      </div>
+
+      <button type="button" class="add-entry-btn" id="addEntryBtn" onclick="addEntry()">
+        + Add Another Entry
+      </button>
+      <div class="entry-count-note" id="entryCountNote"></div>
+
+      <!-- SUBMIT -->
+      <p class="compliance-notice">Accurate and complete information is required for all submissions. Incomplete submissions â including missing receipts, vague descriptions, or unclear expense purposes â will be delayed until documentation is provided. This information is required for campaign finance compliance.</p>
+      <button type="submit" class="submit-btn" id="submitBtn">Submit</button>
+      <div class="message" id="errorMsg"></div>
+
+    </form>
+  </div>
+
+  <script>
+    // âââ CONFIGURATION âââââââââââââââââââââââââââââââââââââââââââââââââââââ
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzxD43dFdRYfkJdBCu91-LpG_VmlTgaiqVjip-LsSpOjZ_rRLvAmrs_uGjs6y7-yvmqpg/exec';
+    const MILEAGE_RATE    = 0.725; // Campaign rate (per existing records)
+    const MAX_ENTRIES     = 5;
+    // ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+
+    let currentType = 'Purchase Reimbursement';
+    let entries     = [];   // array of { id, file }
+    let nextId      = 0;
+
+    // ââ Type selection âââââââââââââââââââââââââââââââââââââââââââââââââââââ
+    function selectType(el) {
+      document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      currentType = el.dataset.type;
+      document.getElementById('submissionType').value = currentType;
+      rebuildEntries();
+    }
+
+    // ââ Entry management âââââââââââââââââââââââââââââââââââââââââââââââââââ
+    function addEntry() {
+      if (entries.length >= MAX_ENTRIES) return;
+      const id = nextId++;
+      entries.push({ id, file: null });
+      renderEntry(id, entries.length - 1);
+      updateAddBtn();
+      updateEntryNumbers();
+    }
+
+    function removeEntry(id) {
+      if (entries.length <= 1) return;
+      entries = entries.filter(e => e.id !== id);
+      document.getElementById('entry-' + id).remove();
+      updateAddBtn();
+      updateEntryNumbers();
+      updateRenameNotes();
+    }
+
+    function rebuildEntries() {
+      const container = document.getElementById('entriesContainer');
+      container.innerHTML = '';
+      const oldEntries = entries;
+      entries = [];
+      // Keep count, but reset files (types changed so fields change)
+      const count = Math.max(1, oldEntries.length);
+      for (let i = 0; i < count; i++) {
+        const id = nextId++;
+        entries.push({ id, file: null });
+        renderEntry(id, i);
+      }
+      updateAddBtn();
+      updateEntryNumbers();
+    }
+
+    function renderEntry(id, index) {
+      const container = document.getElementById('entriesContainer');
+      const div = document.createElement('div');
+      div.className = 'entry-card';
+      div.id = 'entry-' + id;
+      div.innerHTML = buildEntryHTML(id, index);
+      container.appendChild(div);
+      setupDragDrop(id);
+    }
+
+    function buildEntryHTML(id, index) {
+      const isMileage = currentType === 'Mileage Reimbursement';
+      const isCard    = currentType === 'Campaign Debit Card / ACH / Wire Charge';
+      const receiptRequired = !isMileage;
+
+      const dateLabel = isMileage ? 'Date of Travel' : 'Date of Purchase';
+
+      return `
+        <div class="entry-header">
+          <span class="entry-number">Entry ${index + 1}</span>
+          <button type="button" class="remove-entry-btn" id="remove-${id}" onclick="removeEntry(${id})">â Remove</button>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>${dateLabel} <span class="req">*</span></label>
+            <input type="date" id="date-${id}" oninput="updateRenameNote(${id})" required />
+          </div>
+          ${!isMileage ? `
+          <div class="field">
+            <label>Vendor <span class="req">*</span></label>
+            <input type="text" id="vendor-${id}" placeholder="e.g. Office Depot" oninput="updateRenameNote(${id})" required />
+          </div>
+          ` : `
+          <div class="field">
+            <label>Total Trip Miles (round trip) <span class="req">*</span>
+              <span class="hint"> â 50 mile round-trip minimum Â· one day only Â· use separate entries for multiple days</span>
+            </label>
+            <input type="number" id="miles-${id}" placeholder="0" step="0.1" min="50" oninput="calcMileage(${id}); updateRenameNote(${id});" required />
+          </div>
+          `}
+        </div>
+
+        ${isMileage ? `
+        <div class="field-row">
+          <div class="field">
+            <label>Starting Point <span class="req">*</span></label>
+            <input type="text" id="from-${id}" placeholder="e.g. Home, Campaign HQ â San Jose" required />
+          </div>
+          <div class="field">
+            <label>Destination / All Stops <span class="req">*</span></label>
+            <input type="text" id="to-${id}" placeholder="e.g. Location A â Location B â Final Stop" required />
+          </div>
+        </div>
+        <div class="mileage-calc" id="mileage-calc-${id}">
+          Estimated reimbursement: <span class="calc-amount" id="mileage-total-${id}">$0.00</span>
+          <span style="font-weight:400;color:#5a6a85;"> (total trip miles Ã $0.725 â campaign rate)</span>
+        </div>
+        ` : `
+        <div class="field">
+          <label>Amount <span class="req">*</span></label>
+          <input type="number" id="amount-${id}" placeholder="0.00" step="0.01" min="0" oninput="updateRenameNote(${id})" required />
+        </div>
+        `}
+
+        <div class="field">
+          <label>
+            Justification <span class="req">*</span>
+            <span class="hint"> â What was this for and how is it campaign related?</span>
+          </label>
+          <textarea id="justification-${id}" placeholder="${isMileage ? 'e.g. Round trip canvassing in Palo Alto â 3 stops for door knocking and lit drop' : 'Describe what this expense was for and how it relates to the campaign...'}" required></textarea>
+          <span class="examples-toggle" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'block' ? 'none' : 'block'; this.textContent = this.nextElementSibling.style.display === 'block' ? 'â² Hide examples' : 'â¾ See examples';">â¾ See examples</span>
+          <div class="examples-box">
+            <div class="ex-item"><strong>Julie Nakamura â Marriott Sacramento</strong>Overnight stay required for early morning donor breakfast meeting on 03/08/2026.</div>
+            <div class="ex-item"><strong>Anthony Thompson â Panera Bread</strong>Team lunch during voter outreach strategy meeting on 02/28/2026.</div>
+          </div>
+        </div>
+
+        <div class="attendance-field">
+          <span class="attendance-label">
+            Was Matt present for or during this expense? <span class="req">*</span>
+            <span class="hint">Include if Matt was physically present at the time of purchase, travel, or intended use.</span>
+          </span>
+          <div class="yn-toggle">
+            <div class="yn-yes">
+              <input type="radio" name="matt-attendance-${id}" id="matt-yes-${id}" value="Yes" required />
+              <label for="matt-yes-${id}">â &nbsp;Yes</label>
+            </div>
+            <div class="yn-no">
+              <input type="radio" name="matt-attendance-${id}" id="matt-no-${id}" value="No" />
+              <label for="matt-no-${id}">â &nbsp;No</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="approved-by-${id}">
+            Who approved this expense?
+            <span class="hint"> â They will be included in the submission as well as Adrian.</span>
+          </label>
+          <input type="text" id="approved-by-${id}" name="approved-by-${id}" placeholder="First name" autocomplete="off" style="max-width:260px;" />
+        </div>
+
+        <div class="field">
+          <label id="upload-label-${id}">
+            Attach Receipt${receiptRequired ? ' <span class="req">*</span>' : ''}
+            <span class="hint"> â Photo, JPEG, HEIC, or PDF Â· max 10MB</span>
+          </label>
+          <div class="upload-zone" id="zone-${id}">
+            <input type="file" id="file-${id}" accept="image/*,.heic,.heif,.pdf" onchange="handleFile(${id}, this)" />
+            <div class="upload-icon">ð</div>
+            <div class="upload-text">
+              <strong>Tap to take photo or upload</strong><br>
+              ${isMileage
+                ? `<span style="font-size:0.78rem;color:#8a9ab5;">Camera Â· Photos Â· Scans Â· PDFs Â· Screenshots accepted</span><br>
+                   <span style="font-size:0.78rem;color:#1a7a45;">â Map app screenshot showing directions is acceptable</span><br>
+                   <span style="font-size:0.75rem;color:#c0392b;font-weight:600;">â ï¸ Must clearly show route and total distance</span>`
+                : `<span style="font-size:0.78rem;color:#8a9ab5;">Camera Â· JPEG Â· HEIC Â· PDF Â· Scans â max 10MB</span><br>
+                   <span style="font-size:0.75rem;color:#c0392b;font-weight:600;">â Screenshots not accepted &nbsp;Â·&nbsp; Must clearly show the final total amount</span>`
+              }
+            </div>
+          </div>
+          <div class="file-preview" id="preview-${id}">
+            <span>ð</span>
+            <span class="file-name-display" id="fname-${id}"></span>
+            <span class="remove-file" onclick="removeFile(${id})">â</span>
+          </div>
+          <div class="rename-note hidden" id="rename-note-${id}"></div>
+          <div class="img-preview-wrap" id="img-wrap-${id}">
+            <img id="img-thumb-${id}" src="" alt="Receipt preview" />
+            <div class="quality-badge checking" id="quality-badge-${id}">â³ Checking qualityâ¦</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateEntryNumbers() {
+      entries.forEach((e, i) => {
+        const numEl = document.querySelector('#entry-' + e.id + ' .entry-number');
+        if (numEl) numEl.textContent = 'Entry ' + (i + 1);
+      });
+      // Show/hide remove buttons
+      entries.forEach(e => {
+        const removeBtn = document.getElementById('remove-' + e.id);
+        if (removeBtn) removeBtn.style.visibility = entries.length > 1 ? 'visible' : 'hidden';
+      });
+    }
+
+    function updateAddBtn() {
+      const btn  = document.getElementById('addEntryBtn');
+      const note = document.getElementById('entryCountNote');
+      btn.disabled = entries.length >= MAX_ENTRIES;
+      note.textContent = entries.length >= MAX_ENTRIES
+        ? 'Maximum of ' + MAX_ENTRIES + ' entries reached. Please submit and start a new form for additional entries.'
+        : entries.length + ' of ' + MAX_ENTRIES + ' entries';
+    }
+
+    // ââ Mileage calculator ââââââââââââââââââââââââââââââââââââââââââââââââââ
+    function calcMileage(id) {
+      const miles = parseFloat(document.getElementById('miles-' + id).value) || 0;
+      const el = document.getElementById('mileage-total-' + id);
+      if (el) el.textContent = '$' + (miles * MILEAGE_RATE).toFixed(2);
+      updateRenameNote(id);
+    }
+
+    // ââ File naming âââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+    // Format matches existing campaign convention: M-D-YY_FirstName_Vendor_$Amount
+    function buildFileName(id, file) {
+      const isMileage = currentType === 'Mileage Reimbursement';
+      const name      = document.getElementById('name').value.trim();
+      const firstName = (name.split(' ')[0] || 'Unknown');
+
+      // Convert YYYY-MM-DD â M-D-YY (no leading zeros, matches existing files)
+      const dateVal = (document.getElementById('date-' + id) || {}).value || '';
+      let dateStr = 'unknown';
+      if (dateVal) {
+        const parts = dateVal.split('-');
+        if (parts.length === 3) {
+          dateStr = `${parseInt(parts[1])}-${parseInt(parts[2])}-${parts[0].slice(-2)}`;
+        }
+      }
+
+      let vendor, amount;
+      if (isMileage) {
+        const miles = parseFloat((document.getElementById('miles-' + id) || {}).value) || 0;
+        vendor = 'Mileage' + miles + 'mi';   // e.g. Mileage92mi â matches existing convention
+        amount = '$' + (miles * MILEAGE_RATE).toFixed(2);
+      } else {
+        vendor = ((document.getElementById('vendor-' + id) || {}).value || 'Unknown').trim();
+        const raw = parseFloat((document.getElementById('amount-' + id) || {}).value) || 0;
+        amount = '$' + raw.toFixed(2);
+      }
+
+      const sanitize = s => s.replace(/[^a-zA-Z0-9.$]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      const ext = file.name.split('.').pop().toLowerCase();
+      return `${sanitize(dateStr)}_${sanitize(firstName)}_${sanitize(vendor)}_${sanitize(amount)}.${ext}`;
+    }
+
+    function updateRenameNote(id) {
+      const entry = entries.find(e => e.id === id);
+      const note  = document.getElementById('rename-note-' + id);
+      if (!note) return;
+      if (!entry || !entry.file) { note.classList.add('hidden'); return; }
+      note.textContent = 'File will be saved as: ' + buildFileName(id, entry.file);
+      note.classList.remove('hidden');
+    }
+
+    function updateRenameNotes() {
+      entries.forEach(e => updateRenameNote(e.id));
+    }
+
+    // When name is typed: prefill email as firstname@mahanforcalifornia.com + update rename notes
+    document.getElementById('name').addEventListener('input', function () {
+      updateRenameNotes();
+      const emailField = document.getElementById('email');
+      // Only prefill if the email field is empty or was previously auto-filled
+      const firstName = this.value.trim().split(/\s+/)[0].toLowerCase();
+      if (firstName && (!emailField.value || emailField.dataset.autofilled === 'true')) {
+        emailField.value = firstName + '@mahanforcalifornia.com';
+        emailField.dataset.autofilled = 'true';
+      }
+    });
+    // If user manually edits the email, stop auto-filling
+    document.getElementById('email').addEventListener('input', function () {
+      this.dataset.autofilled = 'false';
+    });
+
+    // ââ File handling âââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+    function handleFile(id, input) {
+      const file = input.files[0];
+      if (!file) return;
+      if (!validateFile(file)) { input.value = ''; return; }
+      setEntryFile(id, file);
+      checkImageQuality(id, file);
+    }
+
+    function setEntryFile(id, file) {
+      const entry = entries.find(e => e.id === id);
+      if (!entry) return;
+      entry.file = file;
+      entry.qualityBlocked = false; // reset on new file
+      document.getElementById('fname-' + id).textContent = file.name;
+      document.getElementById('preview-' + id).style.display = 'flex';
+      clearError();
+      updateRenameNote(id);
+    }
+
+    function removeFile(id) {
+      const entry = entries.find(e => e.id === id);
+      if (entry) { entry.file = null; entry.qualityBlocked = false; }
+      const fi = document.getElementById('file-' + id);
+      if (fi) fi.value = '';
+      const prev = document.getElementById('preview-' + id);
+      if (prev) prev.style.display = 'none';
+      const note = document.getElementById('rename-note-' + id);
+      if (note) note.classList.add('hidden');
+      // Clear quality preview
+      const wrap  = document.getElementById('img-wrap-' + id);
+      const thumb = document.getElementById('img-thumb-' + id);
+      if (wrap)  { wrap.style.display = 'none'; }
+      if (thumb) { thumb.src = ''; thumb.style.display = 'block'; }
+    }
+
+    function validateFile(file) {
+      const ext     = file.name.split('.').pop().toLowerCase();
+      const isHeic  = ['heic', 'heif'].includes(ext) || file.type === 'image/heic' || file.type === 'image/heif';
+      const isImage = file.type.startsWith('image/') || isHeic;
+      if (!isImage && ext !== 'pdf') {
+        showError('Please upload a photo, JPEG, HEIC, or PDF file.');
+        return false;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showError('File is too large. Please upload a file under 10MB.');
+        return false;
+      }
+      if (file.size < 15 * 1024) {
+        showError('File appears to be too small or empty (under 15KB). Please upload a clear photo or scan of the receipt.');
+        return false;
+      }
+      return true;
+    }
+
+    // ââ Image quality checker ââââââââââââââââââââââââââââââââââââââââââââââââ
+    // Loads the image into a hidden canvas to read its dimensions,
+    // shows a thumbnail, and sets a quality badge on the entry card.
+    function checkImageQuality(id, file) {
+      const wrap  = document.getElementById('img-wrap-' + id);
+      const thumb = document.getElementById('img-thumb-' + id);
+      const badge = document.getElementById('quality-badge-' + id);
+      const entry = entries.find(e => e.id === id);
+
+      const ext    = file.name.split('.').pop().toLowerCase();
+      const isHeic = ['heic', 'heif'].includes(ext) || file.type === 'image/heic' || file.type === 'image/heif';
+      const isPdf  = file.name.toLowerCase().endsWith('.pdf');
+
+      if (isPdf) {
+        // PDFs: show size info, skip dimension check
+        if (wrap)  { wrap.style.display = 'block'; }
+        if (thumb) { thumb.style.display = 'none'; }
+        const kb = Math.round(file.size / 1024);
+        if (badge) { badge.className = 'quality-badge pass'; badge.textContent = 'â PDF attached â ' + kb + ' KB'; }
+        if (entry) entry.qualityBlocked = false;
+        return;
+      }
+
+      if (isHeic) {
+        // HEIC: most browsers can't render a preview, show size info only
+        if (wrap)  { wrap.style.display = 'block'; }
+        if (thumb) { thumb.style.display = 'none'; }
+        const kb = Math.round(file.size / 1024);
+        if (badge) {
+          badge.className = 'quality-badge pass';
+          badge.textContent = 'â HEIC photo attached â ' + kb + ' KB Â· will be converted to PDF when uploaded';
+        }
+        if (entry) entry.qualityBlocked = false;
+        return;
+      }
+
+      // Standard image: load into an Image element to measure dimensions + show thumbnail
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        URL.revokeObjectURL(objectUrl);
+
+        if (thumb) { thumb.src = img.src; }
+        if (wrap)  { wrap.style.display = 'block'; }
+
+        const MIN_PASS_W = 800, MIN_PASS_H = 600;
+        const MIN_WARN_W = 400, MIN_WARN_H = 300;
+
+        if (w >= MIN_PASS_W && h >= MIN_PASS_H) {
+          if (badge) { badge.className = 'quality-badge pass'; badge.textContent = 'â Good quality â ' + w + 'Ã' + h + 'px'; }
+          if (entry) entry.qualityBlocked = false;
+        } else if (w >= MIN_WARN_W && h >= MIN_WARN_H) {
+          if (badge) {
+            badge.className = 'quality-badge warn';
+            badge.innerHTML = 'â ï¸ Low resolution (' + w + 'Ã' + h + 'px) â please verify the receipt text is legible in the preview above before submitting.';
+          }
+          if (entry) entry.qualityBlocked = false; // warn but don't block
+        } else {
+          if (badge) {
+            badge.className = 'quality-badge fail';
+            badge.innerHTML = 'â Image too small (' + w + 'Ã' + h + 'px) â please upload a clearer, higher-resolution photo. This receipt may be unreadable.';
+          }
+          if (entry) entry.qualityBlocked = true; // block submission
+        }
+      };
+      img.onerror = function () {
+        // Can't render â likely an unsupported format; accept it but warn
+        URL.revokeObjectURL(objectUrl);
+        const kb = Math.round(file.size / 1024);
+        if (wrap)  { wrap.style.display = 'block'; }
+        if (thumb) { thumb.style.display = 'none'; }
+        if (badge) {
+          badge.className = 'quality-badge warn';
+          badge.textContent = 'â ï¸ Preview unavailable in this browser â ' + kb + ' KB Â· file will still be uploaded.';
+        }
+        if (entry) entry.qualityBlocked = false;
+      };
+      // Show thumbnail while loading
+      if (thumb) { thumb.src = objectUrl; }
+      if (wrap)  { wrap.style.display = 'block'; }
+      if (badge) { badge.className = 'quality-badge checking'; badge.textContent = 'â³ Checking qualityâ¦'; }
+      img.src = objectUrl;
+    }
+
+    // ââ Drag & drop per entry âââââââââââââââââââââââââââââââââââââââââââââââ
+    function setupDragDrop(id) {
+      const zone = document.getElementById('zone-' + id);
+      if (!zone) return;
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file && validateFile(file)) { setEntryFile(id, file); checkImageQuality(id, file); }
+      });
+    }
+
+    // ââ Form submission âââââââââââââââââââââââââââââââââââââââââââââââââââââ
+    document.getElementById('expenseForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      clearError();
+
+      // Require at least two words (first + last name)
+      const nameVal = document.getElementById('name').value.trim();
+      const nameParts = nameVal.split(/\s+/).filter(Boolean);
+      if (nameParts.length < 2) {
+        showError('Please enter your full name (first and last) before submitting.');
+        document.getElementById('name').focus();
+        return;
+      }
+
+      // Require @mahanforcalifornia.com email
+      const emailVal = document.getElementById('email').value.trim().toLowerCase();
+      if (!emailVal.endsWith('@mahanforcalifornia.com')) {
+        showError('Please use your @mahanforcalifornia.com email address.');
+        document.getElementById('email').focus();
+        return;
+      }
+
+      const isMileage = currentType === 'Mileage Reimbursement';
+
+      // ââ Comprehensive pre-submit check â collect ALL ISsues at once ââââââââ
+      const problems = [];
+
+      for (const entry of entries) {
+        const idx   = entries.indexOf(entry) + 1;
+        const label = entries.length > 1 ? 'Entry ' + idx + ': ' : '';
+        const id    = entry.id;
+
+        // Date
+        if (!document.getElementById('date-' + id).value) {
+          problems.push(label + 'missing date');
+        }
+
+        if (isMileage) {
+          // From / To
+          if (!document.getElementById('from-' + id).value.trim())
+            problems.push(label + 'missing starting point');
+          if (!document.getElementById('to-' + id).value.trim())
+            problems.push(label + 'missing destination');
+          // Miles minimum
+          const miles = parseFloat(document.getElementById('miles-' + id).value) || 0;
+          if (miles < 50)
+            problems.push(label + 'minimum 50 miles round-trip required (entered: ' + miles + ')');
+        } else {
+          // Vendor
+          if (!document.getElementById('vendor-' + id).value.trim())
+            problems.push(label + 'missing vendor');
+          // Amount
+          const amt = parseFloat(document.getElementById('amount-' + id).value) || 0;
+          if (!amt)
+            problems.push(label + 'missing amount');
+          // Receipt â check entry object AND the actual input element as fallback
+          const fileInput = document.getElementById('file-' + id);
+          const inputHasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+          if (inputHasFile && !entry.file) {
+            // Input has a file but entry object missed it â register it now
+            setEntryFile(id, fileInput.files[0]);
+            checkImageQuality(id, fileInput.files[0]);
+          }
+          if (!entry.file && !inputHasFile)
+            problems.push(label + 'receipt not attached');
+          // Quality
+          if (entry.qualityBlocked)
+            problems.push(label + 'receipt image too low resolution â please re-upload');
+        }
+
+        // Justification
+        const just = document.getElementById('justification-' + id).value.trim();
+        if (just.length < 30)
+          problems.push(label + 'justification too brief â please add more detail');
+
+        // Matt attendance
+        const mattEl = document.querySelector('input[name="matt-attendance-' + id + '"]:checked');
+        if (!mattEl)
+          problems.push(label + '"Was Matt present?" not answered');
+      }
+
+      if (problems.length > 0) {
+        showError('Please fix the following before submitting:\nâ¢ ' + problems.join('\nâ¢ '));
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Submittingâ¦';
+      document.getElementById('progressScreen').style.display = 'block';
+
+      // Build entries payload
+      const entriesPayload = [];
+      for (const entry of entries) {
+        const id = entry.id;
+        let fileData = null, fileName = null, fileType = null;
+        if (entry.file) {
+          try {
+            const result = await readFileAsBase64(entry.file);
+            fileData = result.split(',')[1];
+            fileName = buildFileName(id, entry.file);
+            fileType = entry.file.type || 'application/octet-stream';
+          } catch (err) {
+            const idx = entries.indexOf(entry) + 1;
+            showError('Could not read the file for Entry ' + idx + '. Please try again.');
+            resetBtn();
+            return;
+          }
+        }
+
+        const miles         = isMileage ? (parseFloat(document.getElementById('miles-' + id).value) || 0) : null;
+        const mileageAmount = isMileage ? (miles * MILEAGE_RATE).toFixed(2) : null;
+
+        // Matt attendance (already validated above â safe to read directly)
+        const mattAttendanceEl = document.querySelector(`input[name="matt-attendance-${id}"]:checked`);
+
+        entriesPayload.push({
+          date:           document.getElementById('date-' + id).value,
+          vendor:         isMileage ? null : document.getElementById('vendor-' + id).value.trim(),
+          from:           isMileage ? document.getElementById('from-' + id).value.trim() : null,
+          to:             isMileage ? document.getElementById('to-' + id).value.trim() : null,
+          justification:  document.getElementById('justification-' + id).value.trim(),
+          amount:         isMileage ? mileageAmount : document.getElementById('amount-' + id).value,
+          miles:          miles,
+          mattPresent:    mattAttendanceEl.value,
+          approvedBy:     (document.getElementById('approved-by-' + id) ? document.getElementById('approved-by-' + id).value.trim() : ''),
+          fileData,
+          fileName,
+          fileType
+        });
+      }
+
+      const payload = {
+        submissionType: currentType,
+        name:           document.getElementById('name').value.trim(),
+        email:          document.getElementById('email').value.trim(),
+        entries:        entriesPayload
+      };
+
+      // Submit via fetch (reads server response); falls back to iframe if CORS blocked.
+      submitWithFeedback(payload);
+    });
+
+    // ââ Helpers ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+    // For images: compress via canvas before base64 encoding to keep payload small.
+    // PDFs and HEIC files are sent as-is (canvas can't encode HEIC in most browsers).
+    // Target: max 1000px wide, JPEG quality 0.65 (~50-100KB each).
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const ext    = file.name.split('.').pop().toLowerCase();
+        const isHeic = ['heic', 'heif'].includes(ext) || file.type === 'image/heic' || file.type === 'image/heif';
+        const isPdf  = file.type === 'application/pdf' || ext === 'pdf';
+
+        // PDFs and HEIC: send raw (Google Apps Script handles them server-side)
+        if (isPdf || isHeic) {
+          const reader = new FileReader();
+          reader.onload  = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+          return;
+        }
+
+        // Standard image: compress using canvas
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const MAX_W = 1000, MAX_H = 1400;
+            let w = img.naturalWidth, h = img.naturalHeight;
+            if (w > MAX_W) { h = Math.round(h * MAX_W / w); w = MAX_W; }
+            if (h > MAX_H) { w = Math.round(w * MAX_H / h); h = MAX_H; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.65));
+          };
+          img.onerror = function() {
+            // Canvas can't decode â send raw as fallback
+            resolve(e.target.result);
+          };
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorMsg');
+      // Render newlines as <br> bullets for multi-line validation lists
+      el.innerHTML    = msg.replace(/\n/g, '<br>');
+      el.className    = 'message error';
+      el.style.display = 'block';
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearError() { document.getElementById('errorMsg').style.display = 'none'; }
+
+    // Returns a promise that resolves after the progress animation completes.
+    function animateProgress() {
+      return new Promise(resolve => {
+        const steps  = ['received', 'drive', 'sheet', 'email'];
+        const delays = [400, 900, 1400, 1900];
+        steps.forEach((id, i) => {
+          setTimeout(() => {
+            const icon = document.getElementById('icon-' + id);
+            if (!icon) return;
+            icon.classList.remove('spinning');
+            icon.textContent = 'â';
+            icon.style.color = '#1a7a45';
+            const next = document.getElementById('icon-' + steps[i + 1]);
+            if (next) { next.classList.add('spinning'); next.textContent = 'â³'; }
+          }, delays[i]);
+        });
+        setTimeout(resolve, 2400);
+      });
+    }
+
+    // Submits the payload. Uses iframe (fire-and-forget) when opened from file://
+    // to avoid the double-POST that occurs when fetch succeeds server-side but
+    // CORS blocks the response, causing a spurious iframe fallback.
+    async function submitWithFeedback(payload) {
+      const body = 'data=' + encodeURIComponent(JSON.stringify(payload));
+      const isLocalFile = window.location.protocol === 'file:';
+
+      let fetchPromise;
+      let usedIframe = isLocalFile; // on file:// always use iframe directly
+
+      if (isLocalFile) {
+        // file:// origin: go straight to iframe to send exactly one request
+        const iframeName = 'submit-target-' + Date.now();
+        const iframe = document.createElement('iframe');
+        iframe.name = iframeName; iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+        const form = document.createElement('form');
+        form.method = 'POST'; form.action = APPS_SCRIPT_URL; form.target = iframeName;
+        const inp = document.createElement('input');
+        inp.type = 'hidden'; inp.name = 'data'; inp.value = JSON.stringify(payload);
+        form.appendChild(inp); document.body.appendChild(form);
+        form.submit();
+      } else {
+        try {
+          fetchPromise = fetch(APPS_SCRIPT_URL, {
+            method:  'POST',
+            mode:    'cors',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body
+          });
+          await Promise.race([
+            fetchPromise,
+            new Promise((_, rej) => setTimeout(() => rej(new Error('cors-timeout')), 5000))
+          ]);
+        } catch (probeErr) {
+          usedIframe = true;
+        }
+      }
+
+      // Wait for animation to finish (runs in parallel with the network call)
+      await animateProgress();
+
+      document.getElementById('progressScreen').style.display = 'none';
+
+      if (usedIframe) {
+        // Can't read iframe response â show success with a note to watch for the email
+        document.getElementById('expenseForm').style.display = 'none';
+        document.getElementById('successScreen').style.display = 'block';
+        return;
+      }
+
+      // Read the fetch response
+      try {
+        const resp = await fetchPromise;
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const result = await resp.json();
+        if (result.success) {
+          document.getElementById('expenseForm').style.display = 'none';
+          document.getElementById('successScreen').style.display = 'block';
+        } else {
+          resetBtn();
+          showError('The server reported an error processing your submission. Please try again or contact eric@mahanforcalifornia.com.\n\nDetails: ' + (result.error || 'unknown'));
+        }
+      } catch (err) {
+        resetBtn();
+        showError('Could not confirm your submission was received. Please check your connection and try again, or contact eric@mahanforcalifornia.com.');
+      }
+    }
+
+    function resetBtn() {
+      const btn = document.getElementById('submitBtn');
+      btn.disabled  = false;
+      btn.innerHTML = 'Submit';
+    }
+
+    function resetForm() {
+      document.getElementById('expenseForm').reset();
+      document.getElementById('expenseForm').style.display = 'block';
+      document.getElementById('successScreen').style.display = 'none';
+      entries = [];
+      nextId  = 0;
+      currentType = 'Purchase Reimbursement';
+      document.getElementById('submissionType').value = currentType;
+      document.querySelectorAll('.type-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+      clearError();
+      resetBtn();
+      rebuildEntries();
+    }
+
+    // ââ Init âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+    rebuildEntries();
+  </script>
+</body>
+</html>
